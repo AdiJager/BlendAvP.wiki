@@ -778,7 +778,7 @@ In Blender, any geometry can be converted to a Simple Object. This is done on th
 
 **The simplest** object of this type is exactly that — set with this type and without additional options — it will serve as static geometry — with the drawback that it won't be visible to bots. Navigation doesn't account for the existence of this type of content in the game world. Additional properties don't change this limitation either.
 
-### Emitting Lights
+### Lights
 
 **Lamps** are destructible **"Simple Objects"** with their own dynamic point light. Their description is already in the chapter: [Lamps](#lamps)
 
@@ -1154,11 +1154,26 @@ The archive with the example .blend files can be downloaded from:
 
 For now — no. The exporter only supports shape import — decorative 3D models. Importing full levels is on the roadmap, but it first requires achieving stability and full export support.
 
+**What about XYZ?**
+
+Planned features and bugfixes can be tracked on the project's GitHub under the **Issues** and **Project** tabs. All kinds of questions, requests, and problems can be posted in the **discussions**.
+
 **My level crashes when I try to load it in the game!**
 
 Verify that modules don't overlap. To be sure, reset their origins to 0.0.0 of the scene and try again.
 
-...
+**After loading the level, my player is in total emptiness!**
+
+You're missing a valid spawn point. To prevent a crash, the exporter automatically supplements it and adds it at world point 0.0.0 — if there is no module at that location, the player will appear in a non-playable area where the game has nothing to render. Normally the engine tries to fix such issues by teleporting to the nearest module, but this safeguard works with varying success.
+Add a spawn to the level according to [Players](#players).
+
+**Nothing is visible in my level — even after adding a light to it. Flares don't brighten anything either.**
+
+You're in a module that is missing textures. The game doesn't render polygons without textures, so there's nothing to illuminate. Assign materials to surfaces according to [Textures](#textures).
+
+**Why does black appear in passages, and it disappears when I get closer?**
+
+The visibility mesh isn't rendering correctly due to gaps in module links. Fix the links according to the chosen method: [Module Linking](#module-linking).
 
 ---
 
