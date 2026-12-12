@@ -1173,7 +1173,7 @@ You're in a module that is missing textures. The game doesn't render polygons wi
 
 **Why does black appear in passages, and it disappears when I get closer?**
 
-The visibility mesh isn't rendering correctly due to gaps in module links. Fix the links according to the chosen method: [Module Linking](#module-linking).
+The module visibility graph isn't rendering correctly due to gaps in the module links. Fix the links according to the chosen method: [Module Linking](#module-linking).
 
 ---
 
