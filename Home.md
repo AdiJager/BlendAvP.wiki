@@ -942,6 +942,10 @@ Finally, enable the **"Corona"** option for the selected material on the tab: **
 
 ### Emitters
 
+The game doesn't have an exceptionally large number of environmental particle effects — on the game's levels they are various types of sparks, steam, and smoke. In a few places you can also encounter fire. The largest one is... the waterfall on the predator's first level, which is made up of cleverly arranged steam effects.
+
+In Blender, the particle system from the game can be added to the level from the menu: Add => AvP => Effects => Particle Emitter. In addition, in the same menu you'll find pre-configured effect presets for the previously mentioned emitters.
+
 ### Sky
 
 In AvP, unlike traditional games using Cubemap/Skyboxes, the sky is rendered procedurally using a dedicated function.
@@ -1122,7 +1126,9 @@ By default, the **Custom Name** option is disabled, and the internal **RIFFNAME*
 ### Export RIF
 
 Used to perform the final save.
+
 A few notes:
+
 - By default, the game doesn't support custom single-player maps. If you want to build one, you must overwrite one of the original maps in the **Aliens versus Predator Classic\avp_rifs** folder
 - If you're creating a custom map for Skirmish or multiplayer mode, it must be saved to: **Aliens versus Predator Classic\avp_rifs\Custom**
 - If the level is to be used for coop mode, it must be in: **Aliens versus Predator Classic\avp_rifs\Custom** and have the suffix **(c)**, e.g., **example(c).rif**
@@ -1156,7 +1162,11 @@ For now — no. The exporter only supports shape import — decorative 3D models
 
 **What about XYZ?**
 
-Planned features and bugfixes can be tracked on the project's GitHub under the **Issues** and **Project** tabs. All kinds of questions, requests, and problems can be posted in the **discussions**.
+Planned features and bugfixes can be tracked on the project's GitHub under the **Issues** and **Project** tabs. All kinds of questions, requests, and problems can be posted in the **Discussions**.
+
+**Can I open the exported map in the classic Inteng editor?**
+
+Yes. If the game reads the level, then Inteng, which is powered by the same engine, will open it as well. There's nothing stopping you from creating geometry in Blender and then setting up the logic in the official modding tool, if that's what you need.
 
 **My level crashes when I try to load it in the game!**
 
