@@ -338,21 +338,26 @@ Modules have a number of requirements that, if violated, will result in incorrec
 
 - Modules should generally be simple in shape (which doesn't mean everything must be a box). The game contains many interestingly shaped areas. The key when evaluating is the module's bounding box — if it encompasses a lot of empty space, the created area is better divided into separate parts. Bounding Box display settings in Blender can be found on the **Material** tab under the **Viewport Display** roll-out.
 - The pivot point of each module must be at the scene's 0.0.0 point. The exporter automatically generates module bounds regardless of pivot point, but it's not worth making its work harder ;-)
-- **Modules cannot be placed inside other modules!** This is super critical, as it's the most common cause of crashes. **Even the smallest module overlaps can prevent the level from loading**.
+- **Modules cannot be placed inside other modules!** This is super critical, as it's the most common cause of crashes. **Even the smallest module overlaps can prevent the level from loading!**
 - Modules can, however, touch each other — this is what makes it possible to create passages between them. I strongly recommend using grid and vertex snapping when creating gameplay areas.
 - Passages between modules should be free of faces. It seems obvious, but you should keep in mind that the game generates collision per-polygon.
 - **Modules must be textured** — the engine doesn't render surfaces that don't have them. It's best to think of modules as a "shell" whose surfaces define the boundaries of playable areas, and they should be textured accordingly.
 - By default, the game only renders the module the player is in. To avoid seeing unrendered emptiness when moving between game areas, modules must have a generated dependency hierarchy. In the extension, this can be achieved in three ways, described later in the text.
+
+>**Note!** For modules, it's recommended to set origin pivots at the scene's 0.0.0 point. The exporter converts Blender scene units (from cm) to game units using rounding, which can produce fractional sizes — and those can cause modules to minimally overlap.
+>Rounding from 0.0.0 will always equal 0.0.0, which makes configuring modules this way much safer.
 
 #### Module Linking
 
 The module hierarchy technique setting is located in the export window. It can be changed at any stage of work on the scene. However, you must remember that each one requires slightly different preparation.
 
 **Automatic**
+
 If the scene being created is very simple or only a test export is being made, the entire linking work can be delegated to the automatic mode. It has the nice advantage that no additional steps are needed to export the level. Its disadvantage is that it's quite dumb :)
 Automatic mode finds touching bounding boxes and generates a hierarchy based on them. It's easy to imagine a scenario where two rooms separated by a wall (without a passage) will render excessively, or modules won't be connected due to gaps separating them.
 
 **By Outliner**
+
 This method, unlike "Auto," already requires some manual work :)
 Generating the hierarchy involves arranging your own module structure in the scene outliner. Blender allows drag & dropping meshes — with shift — and moving them one under another. Modules arranged this way will always see their parent and child.
 As you can easily guess, this solution works well as long as the level has a waterfall structure, e.g., A-B-C. Problems arise when A and C also need to see each other, as this technique can't achieve such a layout.
@@ -364,6 +369,7 @@ Below is an example of a two-module corridor with a prepared hierarchy:
 When choosing this solution, you must remember its limitations and select this linking mode during the final export [Level Settings](#level-settings).
 
 **By List**
+
 This is the classic solution known from "Inteng." Each module must be manually assigned which module it should see. It requires the most work but is also free from the drawbacks of the other two solutions.
 
 This is done on the **Object** tab in the **Links** roll-out. You need to add an entry to the list by clicking + and then drag a module from the outliner that you want to link into the empty slot:
@@ -371,6 +377,13 @@ This is done on the **Object** tab in the **Links** roll-out. You need to add an
 ![](img/module_linking_by_list.png)
 
 Of course, with a scene prepared this way, you must remember to select the **by list** linking mode at the export stage.
+
+The extension also offers partial list automation:
+
+* On the Link panel there's an **"Auto"** button that triggers detection and adds touching neighbors of the selected module to the list.
+* In the **Add => AvP** menu there's also a global scene module linking function: **Link Modules**. The script performs line tracing from the polygons of each module in the scene, and scan hits are automatically added to the lists.
+
+Just like in the original Inteng, none of these automatic solutions is perfect, and each will still require manual completion.
 
 ### Static Geometry
 
@@ -407,12 +420,13 @@ The missing face in the red module is not just a deleted polygon — **there is 
 Deleting polygons in valid modules (and floating geometry) is not a problem — the original developers used this solution practically everywhere for optimization purposes.
 
 What this means for the workflow:
-- Levels should be created starting with "shells."
-- Then they should be supplemented with floating geometry.
-- Texture and light them.
-- Divide and link modules.
-- Fill with decorations.
-- Handle: logic, audio, VFX, and other content.
+
+* Levels should be created starting with "shells."
+* Then they should be supplemented with floating geometry.
+* Texture and light them.
+* Divide and link modules.
+* Fill with decorations.
+* Handle: logic, audio, VFX, and other content.
 
 ### Doors
 
@@ -423,18 +437,18 @@ Morphing involves transforming vertex positions of the object. The engine does t
 
 What this means:
 
-- All doors in the game have their modified-position duplicates.
-- Duplicates must match in vertex count.
-- Door collision is generated once and is completely static, so to make it possible to pass through them, animated doors should be created by default in the open position. The engine merely changes their collision state from 0-1.
-- Doors must span the entire width of the passage while assuming that the passage has a cutout for static collision.
+* All doors in the game have their modified-position duplicates.
+* Duplicates must match in vertex count.
+* Door collision is generated once and is completely static, so to make it possible to pass through them, animated doors should be created by default in the open position. The engine merely changes their collision state from 0-1.
+* Doors must span the entire width of the passage while assuming that the passage has a cutout for static collision.
 
 #### Door Modeling
 
 To build such a door:
 
-- I strongly recommend using the **"Mirror"** modifier to model perfect door halves.
-- One half of the door should occupy the "passage" area, and the mirrored reflection should occupy the "recess" area in the wall/floor/ceiling (doors can be morphed to any position).
-- After modeling and texturing the door, apply the mirror, and bridge the resulting polygon to create the collision cutout:
+* I strongly recommend using the **"Mirror"** modifier to model perfect door halves.
+* One half of the door should occupy the "passage" area, and the mirrored reflection should occupy the "recess" area in the wall/floor/ceiling (doors can be morphed to any position).
+* After modeling and texturing the door, apply the mirror, and bridge the resulting polygon to create the collision cutout:
 
 ![](img/door_mirror.jpg)
 
@@ -444,18 +458,18 @@ To build such a door:
 
 To configure the door:
 
-- The object must be set as **Type: Module**.
-- It must have the **"Door"** option enabled.
-- With **"Start Open"** active.
-- **Note: Doors are a module, so they require linking like typical game rooms. Changing their state in the game toggles module rendering.**
+* The object must be set as **Type: Module**.
+* It must have the **"Door"** option enabled.
+* With **"Start Open"** active.
+* **Note: Doors are a module, so they require linking like typical game rooms. Changing their state in the game toggles module rendering.**
 
 #### Door Morphing
 
 To create a morph target:
 
-- Duplicate the door made this way and place it in the outliner under the door model. This step is critical — it's thanks to the hierarchy position that the exporter recognizes the object as a morph target.
-- The morph must have the "Door" option disabled. Otherwise, instead of a target, we'll get a duplicated, bugged door.
-- The morph must be moved so that the door leaf covers and blocks the passage (I recommend using **Vertex Snapping**).
+* Duplicate the door made this way and place it in the outliner under the door model. This step is critical — it's thanks to the hierarchy position that the exporter recognizes the object as a morph target.
+* The morph must have the "Door" option disabled. Otherwise, instead of a target, we'll get a duplicated, bugged door.
+* The morph must be moved so that the door leaf covers and blocks the passage (I recommend using **Vertex Snapping**).
 
 ![](img/door_morph_target.jpg)
 
@@ -477,13 +491,13 @@ More about configuring content for the exporter can be found in: [Configuration]
 
 The texturing process itself for level geometry doesn't require special treatment and looks the same as for any other 3D model:
 
-- Create a material slot for the selected object on the **Material** tab.
-- In the slot, select an existing material — previously loaded via **Load Game Textures**.
-- After this operation, the object will likely receive a color more or less resembling the assigned texture.
-- For the object to look good, you still need to generate proper UV mapping.
-- UV work is done in the **UV Editing Workspace**. A good starting point is to select all polygons of the edited object and apply: **UV => Box Projection**.
-- Then it's just a matter of nicely fitting the UV islands to the textures — I'd even go so far as to say that this part of the work will take 75% of the entire level creation time. It's worth (trying) to like the UV Editor...
-- It's worth enriching the UV editor with additional add-ons that can make this part of the work at least a little easier (e.g., UniV or TexTools)
+* Create a material slot for the selected object on the **Material** tab.
+* In the slot, select an existing material — previously loaded via **Load Game Textures**.
+* After this operation, the object will likely receive a color more or less resembling the assigned texture.
+* For the object to look good, you still need to generate proper UV mapping.
+* UV work is done in the **UV Editing Workspace**. A good starting point is to select all polygons of the edited object and apply: **UV => Box Projection**.
+* Then it's just a matter of nicely fitting the UV islands to the textures — I'd even go so far as to say that this part of the work will take 75% of the entire level creation time. It's worth (trying) to like the UV Editor...
+* It's worth enriching the UV editor with additional add-ons that can make this part of the work at least a little easier (e.g., UniV or TexTools)
 
 Below — the earlier simple "boxes" in a mapped and textured version:
 
@@ -510,10 +524,10 @@ Configuring level lighting is best started by choosing the Ambient — it determ
 
 The extension uses the same setting for ambient as Blender does for scenes:
 
-- It's available in the data block on the **World** tab: by default, the scene doesn't have one, so you need to add it with the **New** button (Create a new data-block).
-- It's worth giving the data-block a custom name — especially if there are multiple scenes in the .blend.
-- Strength acts as a multiplier for the color.
-- **Note! Ambient is only a static (prelight) type of "light." It doesn't affect dynamic objects — including characters. Given the nature of the game, I recommend keeping ambient close to black.**
+* It's available in the data block on the **World** tab: by default, the scene doesn't have one, so you need to add it with the **New** button (Create a new data-block).
+* It's worth giving the data-block a custom name — especially if there are multiple scenes in the .blend.
+* Strength acts as a multiplier for the color.
+* **Note! Ambient is only a static (prelight) type of "light." It doesn't affect dynamic objects — including characters. Given the nature of the game, I recommend keeping ambient close to black.**
 
 Pitch-black vs bright blue ambient:
 
@@ -546,36 +560,37 @@ Lamps have hardcoded destruction functionality — they despawn, turn off the li
 
 ![](img/lamp_object.jpg)
 
-**Note! Since lamps generate runtime lighting only in the game, the extension currently doesn't visualize them in Blender.**
+>**Note! Since lamps generate runtime lighting only in the game, the extension currently doesn't visualize them in Blender.**
 
 **Emits Lights**
 
 The **Emits Lights** toggle flags a **Simple Object** as a lamp. Clicking it expands a list of additional options:
 
-- **Brightness** — brightness of the generated point light
-- **Color** — light color
-- **Off Color** — color of the switched-off light. Black means off (which is the default), but if someone wanted to change the color from, say, green to red, they can do so here.
-- **On at Start** — whether the light should be on from level start. Enabled by default. Changing this setting is useful for triggered lighting.
+* **Brightness** — brightness of the generated point light
+* **Color** — light color
+* **Off Color** — color of the switched-off light. Black means off (which is the default), but if someone wanted to change the color from, say, green to red, they can do so here.
+* **On at Start** — whether the light should be on from level start. Enabled by default. Changing this setting is useful for triggered lighting.
 
 **Behaviour**
 Used for setting animated lights and connecting them with triggers.
 
 **Type:**
-- **Standard** — uniform glow.
-- **Strobe** — constant pulsing according to set times.
-- **Flicker** — randomized flickering according to set times
+* **Standard** — uniform glow.
+* **Strobe** — constant pulsing according to set times.
+* **Flicker** — randomized flickering according to set times
 
 **Switching** — determines the light animation when the lamp is activated by a trigger:
-- **Standard** — turns on instantly
-- **Fade** — gradually brightens to the set parameters
-- **Flicker** — light randomly flickers on activation. **Note! The switch-type Flicker is hardcoded in the game and cannot be defined.**
+* **Standard** — turns on instantly
+* **Fade** — gradually brightens to the set parameters
+* **Flicker** — light randomly flickers on activation. **Note! The switch-type Flicker is hardcoded in the game and cannot be defined.**
 
 Selecting a **Type** other than **Standard** expands an additional panel with time settings (in ms):
-- **On for** — time the lamp is on in a cycle
-- **Off for** — how long the lamp stays off during one cycle
-- **Start Delay** — cycle start delay
-- **Fade up** — defines full brightening time
-- **Fade Down** — defines full dimming time
+
+* **On for** — time the lamp is on in a cycle
+* **Off for** — how long the lamp stays off during one cycle
+* **Start Delay** — cycle start delay
+* **Fade up** — defines full brightening time
+* **Fade Down** — defines full dimming time
 
 ![](img/lamps_panel.png)
 
@@ -621,11 +636,11 @@ Generators can be divided into three categories: NPC Generator, Generic Aliens, 
 
 Generator Data defines the spawner behavior globally for the map. If the map is to support bots, it should have one object of this type. In Blender, it's added from the menu: **Add => AvP => Generators => Global Generator Data**. If it's missing from the scene, the game will use hardcoded engine values instead of Data values.
 
-- **Max NPCs** — Defines the maximum number of simultaneously active, spawned NPCs (0-25).
-- **NPCs per Minute** — at what time intervals new bots will be spawned by generators.
-- **Acceleration** — Defines the time to raise the NPCs per Minute value until it reaches the Max NPCs value
-- **Hive State Change** — Defines the alien swarm simulation. The value sets the time to switch between Attack and Regroup states. In practice, it's responsible for generating "waves" of attacking xenomorphs. The value has a random margin, so it never exactly matches what's entered. Entering a high value will cause the aliens to always attack.
-- **Default Enemy** — Defines the default NPC race to spawn via the **NPC Generator** (Aliens / Marines)
+* **Max NPCs** — Defines the maximum number of simultaneously active, spawned NPCs (0-25).
+* **NPCs per Minute** — at what time intervals new bots will be spawned by generators.
+* **Acceleration** — Defines the time to raise the NPCs per Minute value until it reaches the Max NPCs value
+* **Hive State Change** — Defines the alien swarm simulation. The value sets the time to switch between Attack and Regroup states. In practice, it's responsible for generating "waves" of attacking xenomorphs. The value has a random margin, so it never exactly matches what's entered. Entering a high value will cause the aliens to always attack.
+* **Default Enemy** — Defines the default NPC race to spawn via the **NPC Generator** (Aliens / Marines)
 
 ![](img/global_generator_data.png)
 
@@ -652,16 +667,26 @@ NPC Generator can override **Global Generator Data** settings if one of the **"U
 
 ![](img/npc_gen_timing.png)
 
-Use own can only override time settings for that generator.
+**Use own** can only override time settings for that generator.
 
 ### Generic (Aliens)
 
 The next category contains standard alien characters: Drone, Praetorian, and Predalien. Unlike the generator, these count "individually" and won't respawn. These spawns contain unique options unavailable to the generator:
 
-- **Difficulty** — Specifies on which difficulty levels they'll appear. Only applies to Single-Player mode.
-- **Dormant** — The alien spawns in a "dormant" state. Awakening occurs upon contact with player collision or after receiving damage.
+* **Difficulty** — Specifies on which difficulty levels they'll appear. Only applies to Single-Player mode.
+* **Dormant** — The alien spawns in a "dormant" state. Awakening occurs upon contact with player collision or after receiving damage.
 
 ![](img/alien_gen.png)
+
+>**Note!**
+>Dormant has a serious limitation related to module visibility. When the player comes into collision with a Simple Object, the game engine recalculates the player's collisions, which "as a side effect" causes the player to drop out of the visibility graph for a single frame. If the Dormant alien is not in the module or in a module neighboring the player at the moment of recalculation, the engine will consider it a "Far" alien, and will therefore wake it up and teleport it to another module.
+>
+>In retail this is sometimes noticeable — e.g., in the alien bonus level Fury, the predator can surprisingly move between floors of the main hall. This "feature" is exactly the same problem, although it's less obvious than with the "Dormant" option.
+>
+>The original developers worked around this problem in two ways:
+>
+>* By linking modules with Dormant aliens to modules containing simple/placeable objects.
+>* By spawning dormant aliens on a trigger, when the player is already near them.
 
 ### Single-Player Bots
 
@@ -669,45 +694,45 @@ The last category contains generators that will only work in single-player game 
 
 These are:
 
-- Android
-- Civilian
-- Facehugger
-- Marine
-- Predator
-- Queen
-- Sentry Turret
-- Xenoborg
+* Android
+* Civilian
+* Facehugger
+* Marine
+* Predator
+* Queen
+* Sentry Turret
+* Xenoborg
 
 Facehugger, Xenoborg, Queen have only generic settings available:
 
-- **Difficulty** — On which difficulty levels they should appear
-- **Inactive** — Don't spawn at start. Option dedicated to later activation by trigger.
+* **Difficulty** — On which difficulty levels they should appear
+* **Inactive** — Don't spawn at start. Option dedicated to later activation by trigger.
 
 Sentry Turret, in addition to the above options, has one unique:
 
-- **Sentry Ammo** — Amount of ammunition to fire. After depletion, the turret "jams" and stops attacking. The range is between 0-30000, where 30000 means infinite.
+* **Sentry Ammo** — Amount of ammunition to fire. After depletion, the turret "jams" and stops attacking. The range is between 0-30000, where 30000 means infinite.
 
 ![](img/sentry_gen.png)
 
 Predator also has its unique options:
 
-- **Primary** — Primary weapon (Pistol, Wristblade, Plasma Caster, Staff)
-- **Secondary** — Secondary weapon (as above)
-- **Profile** — This is a fairly interesting option exposing hardcoded predator stat sets. Only "Standard" appears in the game, but there are several test ones in the source. The extension allows spawning them as a curiosity.
+* **Primary** — Primary weapon (Pistol, Wristblade, Plasma Caster, Staff)
+* **Secondary** — Secondary weapon (as above)
+* **Profile** — This is a fairly interesting option exposing hardcoded predator stat sets. Only "Standard" appears in the game, but there are several test ones in the source. The extension allows spawning them as a curiosity.
 
 ![](img/predator_gen.png)
 
 The most options are held by "humans" — civilians, marines & android. The group shares main options but differs in set.
 
-- **Weapon** — The weapon the NPC uses.
-- **Accouterments** — The "skin" of marine soldiers. Randomly selected by default, but you can also spawn a manually chosen one from the list.
-- **Behaviour** — Starting behavior of the human NPC:
-  - **Default** — Default behavior
-  - **Wander** — NPC randomly walks through neighboring modules
-  - **Non-Combat** — Wander + flee on contact with enemy (applies to unarmed civilians)
-  - **Guard** — Static guard, aims at the last known enemy position.
-  - **Local Guard** — Guard with the ability to approach the last known enemy position.
-  - **Patrol Route** — NPC follows a designated path. Requires specifying it.
+* **Weapon** — The weapon the NPC uses.
+* **Accouterments** — The "skin" of marine soldiers. Randomly selected by default, but you can also spawn a manually chosen one from the list.
+* **Behaviour** — Starting behavior of the human NPC:
+  * **Default** — Default behavior
+  * **Wander** — NPC randomly walks through neighboring modules
+  * **Non-Combat** — Wander + flee on contact with enemy (applies to unarmed civilians)
+  * **Guard** — Static guard, aims at the last known enemy position.
+  * **Local Guard** — Guard with the ability to approach the last known enemy position.
+  * **Patrol Route** — NPC follows a designated path. Requires specifying it.
 
 ![](img/marine_gen.png)
 
@@ -721,9 +746,9 @@ Modern game engines rely on various forms of navmesh and grid navigation. AvP us
 
 Bots navigate the module hierarchy. Points are generated on the edges of rooms that have portals. A portal is a cutout — i.e., a "hole" in the module. This system doesn't see obstacles lying between one module edge and another. The developers worked around this limitation in several ways:
 
-- Most decorations are destructible — the game has a mechanic that destroys simple objects when a bot gets stuck on one. If you've ever seen a xeno blow itself up on an explosive barrel, that's why. Simple objects themselves are not visible to bots.
-- More complex locations consist of smaller modules, which creates a denser connection grid. This series can be combined into clusters that improve navigation.
-- Levels have navigation aids placed in the form of waypoints and/or SplinePaths. They're used only where bots evidently need them. In levels, these are usually single locations, often with static geometry in the middle of rooms or vertically developed.
+* Most decorations are destructible — the game has a mechanic that destroys simple objects when a bot gets stuck on one. If you've ever seen a xeno blow itself up on an explosive barrel, that's why. Simple objects themselves are not visible to bots.
+* More complex locations consist of smaller modules, which creates a denser connection grid. This series can be combined into clusters that improve navigation.
+* Levels have navigation aids placed in the form of waypoints and/or SplinePaths. They're used only where bots evidently need them. In levels, these are usually single locations, often with static geometry in the middle of rooms or vertically developed.
 
 ### Waypoints
 
@@ -794,10 +819,10 @@ In Blender, this is done by activating the **Destructible** option in the object
 
 If the object being created is to serve as an explosive barrel, you can set **Explosion** for it:
 
-- **None** — default value. This is the one to change for the prop to explode
-- **Small** — Small, standard explosion.
-- **Big** — Large explosion, resembling a SADAR missile explosion.
-- **Molotow** — Blast with flame ejection. Sets fire to all characters within its range.
+* **None** — default value. This is the one to change for the prop to explode
+* **Small** — Small, standard explosion.
+* **Big** — Large explosion, resembling a SADAR missile explosion.
+* **Molotow** — Blast with flame ejection. Sets fire to all characters within its range.
 
 ![](img/dropdown_explosion.png)
 
@@ -819,12 +844,12 @@ Switches that activate triggers. In the game, they're most often used to toggle 
 
 The most important settings are at the top of the panel:
 
-- **Target** — Target for the button. It can be any object that has "Message" or "Inactive" options.
-- **State** — Determines from which state the button's target should be toggled. In most cases, it will need to be "active."
-- **Extra Info** — Additional, hardcoded codes that can be sent as a "message" from the switch:
-  - 0 — Default value.
-  - 1 — "Arm the target" without displaying a "message."
-  - 2 — Play and display "message."
+* **Target** — Target for the button. It can be any object that has "Message" or "Inactive" options.
+* **State** — Determines from which state the button's target should be toggled. In most cases, it will need to be "active."
+* **Extra Info** — Additional, hardcoded codes that can be sent as a "message" from the switch:
+  * 0 — Default value.
+  * 1 — "Arm the target" without displaying a "message."
+  * 2 — Play and display "message."
 
 Extra Info is typically used to simultaneously display text and handle an action in the retail campaign levels.
 
@@ -832,20 +857,20 @@ Extra Info is typically used to simultaneously display text and handle an action
 
 **Behavior** — defines the button behavior on activation:
 
-- **Wait** — Default behavior. The button "waits" to be pressed and stops working after use.
-- **Timer** — The button starts the target and turns it off after the time defined in the **Time** field. This is the behavior of the secret doors in Invasion.
-- **Toggle** — reusable button. Each subsequent press does the opposite of the previous state — typical on/off. Setting the default State is key for this behavior.
-- **Time Delay** — the button activates the target with a delay set in Time.
+* **Wait** — Default behavior. The button "waits" to be pressed and stops working after use.
+* **Timer** — The button starts the target and turns it off after the time defined in the **Time** field. This is the behavior of the secret doors in Invasion.
+* **Toggle** — reusable button. Each subsequent press does the opposite of the previous state — typical on/off. Setting the default State is key for this behavior.
+* **Time Delay** — the button activates the target with a delay set in Time.
 
-Note: Times are defined in seconds.
+>Note: Times are defined in seconds.
 
 **Flags** — special functions for campaign levels. They're typically used to handle a door or platform only once (e.g., the beginning of the predator bonus level **Tyrago**):
 
-- **StartOn** — the switch starts "pressed"
-- **Second activation sends the same** — a toggle that, instead of doing "**on/off**," does "on/on"
-- **Second activation sends nothing** — the second button activation doesn't send a signal.
+* **StartOn** — the switch starts "pressed"
+* **Second activation sends the same** — a toggle that, instead of doing "**on/off**," does "on/on"
+* **Second activation sends nothing** — the second button activation doesn't send a signal.
 
-Only one special flag can be active at a time.
+>Only one special flag can be active at a time.
 
 ### Fans
 
@@ -859,27 +884,42 @@ In Blender, the fan is an object of type **"Simple Object"** with the **"Fan"** 
 
 ![](img/simple_fan.png)
 
-- **Strength** — Suction strength (positive values) or repulsion (negative values).
-- **Spin Up** — for fans that can be activated — defines the time in which the blades reach full rotational speed.
-- **Spin Down** — for fans that can be deactivated — the time after which the blades come to a complete stop.
+* **Strength** — Suction strength (positive values) or repulsion (negative values).
+* **Spin Up** — for fans that can be activated — defines the time in which the blades reach full rotational speed.
+* **Spin Down** — for fans that can be deactivated — the time after which the blades come to a complete stop.
 
 Fans require an active animation from the **"Movement"** panel. They don't require a path but use the following settings:
 
-- **Seconds** — typically the time in which the animation plays — for fans, it defines rotational speed. The lower the value, the faster they rotate.
-- **Advanced** — animation details:
-  - **Sections** — animation steps to convert to animation in the range 1-12.
-  - **Turn** — Degrees per animation section (for fans: 3xSection x 120° Turn gives standard rotation)
+* **Seconds** — typically the time in which the animation plays — for fans, it defines rotational speed. The lower the value, the faster they rotate.
+* **Advanced** — animation details:
+  * **Sections** — animation steps to convert to animation in the range 1-12.
+  * **Turn** — Degrees per animation section (for fans: 3xSection x 120° Turn gives standard rotation)
 
 **Behavior** — animation behavior:
 
-- **Loop** — determines animation looping. For fans, it must be enabled
-- **Moving at Start** — Should the fan be active from level start?
-- **Loop Back and Forth** — whether the animation should be Ping-Pong style. For fans, it should remain <u>disabled</u>.
-- **Smooth** — sets animation interpolation smoothing. Useful for situations where it seems to stutter. In practice, with fans, it's only needed with a large number of sections (3+).
+* **Loop** — determines animation looping. For fans, it must be enabled
+* Moving at Start — Should the fan be active from level start?
+* **Loop Back and Forth** — whether the animation should be Ping-Pong style. For fans, it should remain <u>disabled</u>.
+* **Smooth** — sets animation interpolation smoothing. Useful for situations where it seems to stutter. In practice, with fans, it's only needed with a large number of sections (3+).
 
-**Note: Blender uses the X+ axis as the fan "front" by default. You must remember this when creating the fan model — otherwise, it won't rotate on the correct axis.**
+>**Note: Blender uses the X+ axis as the fan "front" by default. You must remember this when creating the fan model — otherwise, it won't rotate on the correct axis.**
 
 ### Lifts
+
+Lifts are a feature dedicated to single-player mode. They have hardcoded mechanics that track the player's position and automatically move the platform to their height. By default, the movement of an (active) lift is performed upon detecting collision with the player.
+
+In Blender, a lift is an object of type **"Simple Object"** with the options **Platform Lift** + **Movement** enabled, with an assigned path. You can also add it to the scene using a predefined configuration from the menu: **Add => AvP => Objects => Platform Lift**.
+
+![](img/simple_lift.jpg)
+
+The lift offers the following options (disabled by default):
+
+* **Starts Disabled** — when enabled, the lift starts in inactive mode and requires a trigger to toggle its state.
+* **One Use** — a unique option that allows the lift to make only one trip (like e.g. the first platform in the predator's **Invasion**).
+
+The lift also requires a specified path from the movement tab:
+
+* **End Point** — indicates the place to which the platform will move. In Blender, any object or the dedicated placeable **"End Point"** ( **Add => AvP => Gameplay => End Point** ) can serve as it. In both cases, the pivot of the indicated object is what counts.
 
 ---
 
@@ -891,7 +931,7 @@ In Blender, pickups can be added to the scene in two ways: as a placeable from: 
 
 **Placeable Object** differs in functionality on the Blender side — the extension will import the pickup model from the "**shapes_rifs**" folder, so the pickup is essentially "ready."
 
-**Note! If "shapes_rifs" is missing, the extension generates a default cube instead of performing an import.**
+>**Note! If "shapes_rifs" is missing, the extension generates a default cube instead of performing an import.**
 
 **Simple Pickup** offers customization for those who'd like to create their own asset to pick up, e.g., a card or key.
 
@@ -899,28 +939,28 @@ In Blender, pickups can be added to the scene in two ways: as a placeable from: 
 
 Among the ready-made pickups are, among others:
 
-- Security Pass — the key known from the Colony level.
-- Energy Orb — predator's "Field Charge" energy regenerator.
-- Ammunition:
-  - 10mm
-  - Flamethrower Fuel
-  - Grenades
-  - Minigun Ammo
-  - Pulse Grenades
-  - SADAR Rockets
-  - Smartgun Ammo
-- Weapons:
-  - Flamethrower
-  - Frisbee Launcher — called SKATER in the game
-  - Grenade Launcher
-  - Marine Pistol
-  - Minigun
-  - Pulse Rifle
-  - SADAR
-  - Smartgun
-- Marine Pickups:
-  - Armour
-  - Medkit
+* Security Pass — the key known from the Colony level.
+* Energy Orb — predator's "Field Charge" energy regenerator.
+* Ammunition:
+  * 10mm
+  * Flamethrower Fuel
+  * Grenades
+  * Minigun Ammo
+  * Pulse Grenades
+  * SADAR Rockets
+  * Smartgun Ammo
+* Weapons:
+  * Flamethrower
+  * Frisbee Launcher — called SKATER in the game
+  * Grenade Launcher
+  * Marine Pistol
+  * Minigun
+  * Pulse Rifle
+  * SADAR
+  * Smartgun
+* Marine Pickups:
+  * Armour
+  * Medkit
 
 ---
 
@@ -944,7 +984,9 @@ Finally, enable the **"Corona"** option for the selected material on the tab: **
 
 The game doesn't have an exceptionally large number of environmental particle effects — on the game's levels they are various types of sparks, steam, and smoke. In a few places you can also encounter fire. The largest one is... the waterfall on the predator's first level, which is made up of cleverly arranged steam effects.
 
-In Blender, the particle system from the game can be added to the level from the menu: Add => AvP => Effects => Particle Emitter. In addition, in the same menu you'll find pre-configured effect presets for the previously mentioned emitters.
+In Blender, the particle system from the game can be added to the level from the menu: **Add => AvP => Effects => Particle Emitter**. In addition, in the same menu you'll find pre-configured effect presets for the previously mentioned emitters.
+
+![](img/menu_effects.png)
 
 ### Sky
 
@@ -952,8 +994,8 @@ In AvP, unlike traditional games using Cubemap/Skyboxes, the sky is rendered pro
 
 The engine offers:
 
-- **Clouds** — overcast sky generated using Perlin noise.
-- **Night Sky** — starry sky generated using a particle emitter with star sprites (`Common\partclfx.RIM`).
+* **Clouds** — overcast sky generated using Perlin noise.
+* **Night Sky** — starry sky generated using a particle emitter with star sprites (`Common\partclfx.RIM`).
 
 The scene can contain only one sky type. In Blender, it's selected on the tab **World => World Data Block => AvP Level Settings**.
 
@@ -1010,9 +1052,9 @@ You can only overwrite Derelict with your own level and meet the function's cond
 
 Conditions:
 
-- Level name: `Derelict.RIF`
-- Internal `RIFFNAME = derelict`
-- Module named: `start-en01`
+* Level name: `Derelict.RIF`
+* Internal `RIFFNAME = derelict`
+* Module named: `start-en01`
 
 **How it's done:**
 
@@ -1041,11 +1083,11 @@ Aliens vs Predator was created in times when computer memory was still counted i
 
 What this means:
 
-- Sound archives are divided by scenes
-- These archives are indexed by lists
-- A level can only use one archive and one list
-- Sounds repeat between folders and lists
-- Lists are hardcoded (*and for now I don't see a way around this*).
+* Sound archives are divided by scenes
+* These archives are indexed by lists
+* A level can only use one archive and one list
+* Sounds repeat between folders and lists
+* Lists are hardcoded (*and for now I don't see a way around this*).
 
 When creating a custom game level, you're limited to choosing one audio file list. It's selected in: **World => Data Block => Level Settings.**
 
@@ -1055,7 +1097,7 @@ Specifies the archive from which the level will draw sound files for **Sound** o
 
 When creating a level, you can only specify which list it should use, which limits the audio set to the list's files. The path in this field determines which audio files can be selected in **"AvP Placeable"**.
 
-**If you want to place sounds on the level, this path must be set!**
+>**If you want to place sounds on your level, this path must be set!**
 
 ### Ambient Sound
 
@@ -1067,13 +1109,13 @@ Sound is a **Placeable** object with an auto-generated sphere model and transpar
 
 In the **Sound** object panel, you set:
 
-- **Source** — Specifies the .wav being played
-- **Inner** — "Inner" sound range in which the .wav is played at maximum volume. Values range from 0.0-1.0, where 0.5 is half of the rendered range sphere.
-- **Volume** — Volume of the played .wav file
-- **Pitch** — Tonal modification of the sound. You can use this option to differentiate the same sounds from each other.
-- **Autoplay** — Defines whether the sound will play from level start. Enabled by default.
-- **Loop** — Defines whether the sound should be played as looped.
-- **Audition Sound** — "Preview" of the selected sound. Playback is done directly in Blender from the .FFL file.
+* **Source** — Specifies the .wav being played
+* **Inner** — "Inner" sound range in which the .wav is played at maximum volume. Values range from 0.0-1.0, where 0.5 is half of the rendered range sphere.
+* **Volume** — Volume of the played .wav file
+* **Pitch** — Tonal modification of the sound. You can use this option to differentiate the same sounds from each other.
+* **Autoplay** — Defines whether the sound will play from level start. Enabled by default.
+* **Loop** — Defines whether the sound should be played as looped.
+* **Audition Sound** — "Preview" of the selected sound. Playback is done directly in Blender from the .FFL file.
 
 ![](img/tab_sound.png)
 
@@ -1094,9 +1136,9 @@ This is where the final settings for export are located:
 **Export Mode**
 
 Specifies what exactly the exported content is:
-- **Level Skeleton** — Export is treated as a game level
-- **Single Shape** — If, for some reason, someone wanted to save content as a regular model in the ancient, exotic .rif format, they can do so with this option :)
-- **Multi-Object** — as above, but for a model containing sub-meshes
+* **Level Skeleton** — Export is treated as a game level
+* **Single Shape** — If, for some reason, someone wanted to save content as a regular model in the ancient, exotic .rif format, they can do so with this option :)
+* **Multi-Object** — as above, but for a model containing sub-meshes
 
 **Export Selected**
 
@@ -1106,9 +1148,9 @@ Specifies whether the exporter should look at the entire open scene or only at w
 
 Specifies the module linking method (more on this in the module-dedicated section). Available options are:
 
-- **Auto** — automatic detection based on module bounding box adjacency. Generally, this option is for quick tests and shouldn't be used in full production. This is because automatic mode doesn't see cutouts in geometry for passages, so it will collect redundant links or only connect single pairs.
-- **By Outliner** — A very convenient solution based on the hierarchy of objects placed in the Blender scene outliner. It's okay for simple levels but won't work for more complex ones. Links generated this way only see their parent and child.
-- **By List** — the traditional linking method known from Inteng. It's the most labor-intensive but also the most effective way to generate links, giving the developer full control. The export pulls the lists from AvP Object components and generates links 1:1 accordingly.
+* **Auto** — automatic detection based on module bounding box adjacency. Generally, this option is for quick tests and shouldn't be used in full production. This is because automatic mode doesn't see cutouts in geometry for passages, so it will collect redundant links or only connect single pairs.
+* **By Outliner** — A very convenient solution based on the hierarchy of objects placed in the Blender scene outliner. It's okay for simple levels but won't work for more complex ones. Links generated this way only see their parent and child.
+* **By List** — the traditional linking method known from Inteng. It's the most labor-intensive but also the most effective way to generate links, giving the developer full control. The export pulls the lists from AvP Object components and generates links 1:1 accordingly.
 
 ### Custom Name
 
@@ -1116,10 +1158,10 @@ Some game functionalities are hardcoded. They're recognized by the internal name
 
 Among these functionalities are, among others:
 
-- Mirrors in Derelict
-- Queen behavior
-- Ducks Easter Egg (it's bugged and doesn't work, but the functionality exists)
-- Dropship and predator ship animations
+* Mirrors in Derelict
+* Queen behavior
+* Ducks Easter Egg (it's bugged and doesn't work, but the functionality exists)
+* Dropship and predator ship animations
 
 By default, the **Custom Name** option is disabled, and the internal **RIFFNAME** is set by the exporter to the file name.
 
@@ -1129,10 +1171,10 @@ Used to perform the final save.
 
 A few notes:
 
-- By default, the game doesn't support custom single-player maps. If you want to build one, you must overwrite one of the original maps in the **Aliens versus Predator Classic\avp_rifs** folder
-- If you're creating a custom map for Skirmish or multiplayer mode, it must be saved to: **Aliens versus Predator Classic\avp_rifs\Custom**
-- If the level is to be used for coop mode, it must be in: **Aliens versus Predator Classic\avp_rifs\Custom** and have the suffix **(c)**, e.g., **example(c).rif**
-- Don't name your maps with more than 8 characters — AvP contains a bug that misaligns text in the main menu. It's not critical, but it will look ugly :)
+* By default, the game doesn't support custom single-player maps. If you want to build one, you must overwrite one of the original maps in the **Aliens versus Predator Classic\avp_rifs** folder
+* If you're creating a custom map for Skirmish or multiplayer mode, it must be saved to: **Aliens versus Predator Classic\avp_rifs\Custom**
+* If the level is to be used for coop mode, it must be in: **Aliens versus Predator Classic\avp_rifs\Custom** and have the suffix **(c)**, e.g., **example(c).rif**
+* Don't name your maps with more than 8 characters — AvP contains a bug that misaligns text in the main menu. It's not critical, but it will look ugly :)
 
 ### Advanced
 
@@ -1145,12 +1187,12 @@ In addition to scale, this tab contains debug settings. Useful for extension dev
 
 The Extension includes examples:
 
-- avp_examples.blend — sample maps with references to individual exporter functionalities
-- avp_levels.blend — a fully functional single-player map "Bugout" entirely made in Blender
+* **avp_examples.blend** — sample maps with references to individual exporter functionalities
+* **avp_levels.blend** — a fully functional single-player map "Bugout" entirely made in Blender. It's from this map that the screenshots used in the manual come :)
 
 The archive with the example .blend files can be downloaded from:
 
-- ModDB / IndieDB: *Coming Soon*
+* ModDB / IndieDB: *Coming Soon*
 
 ---
 
