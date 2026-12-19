@@ -1,4 +1,4 @@
-# Aliens vs Predator RIF Exporter Manual
+# BlendAvP — "Blender RIF Exporter"
 
 Manual for the Blender extension **AvP RIF Exporter** version: 3.9.1
 
@@ -840,12 +840,13 @@ Below — a cabinet breaking into three fragments, two pieces each:
 
 ### Switch
 
-Switches that activate triggers. In the game, they're most often used to toggle doors — like the infamous lever behind the breakable glass at the beginning of Derelict.
+Switches are **Simple Objects** acting as buttons, levers, and knobs on game levels. Most often they're used to open all kinds of doors — e.g., the infamous lever behind the breakable glass at the beginning of Derelict. :)
+They have the ability to send signals and trigger objects.
 
 The most important settings are at the top of the panel:
 
 * **Target** — Target for the button. It can be any object that has "Message" or "Inactive" options.
-* **State** — Determines from which state the button's target should be toggled. In most cases, it will need to be "active."
+* **Action State** — Determines from which state the button's target should be toggled. In most cases, it will need to be "active."
 * **Extra Info** — Additional, hardcoded codes that can be sent as a "message" from the switch:
   * 0 — Default value.
   * 1 — "Arm the target" without displaying a "message."
@@ -965,6 +966,52 @@ Among the ready-made pickups are, among others:
 ---
 
 ## Triggers
+
+The system driving level logic in AvP is unfortunately largely spaghetti :) It's clearly visible that the logic was made by the developers to support the campaign, not as a coherent game-wide system.
+
+In AvP, logic toggling happens via transmitted key-codes and "messages" between sending objects and receiving objects. Triggers can be: a **Simple Object** with destructibility active, a **Simple Object** marked as **Switch**, and an invisible "Area Switch" zone. The whole thing is wired together using **"Linked Switches"** and **"Multi-Switches"**.
+
+In Blender, logic objects and their pre-configured setups are available under the menu: **Add => AvP => Gameplay.**
+
+### Area Switch
+
+Area Switch is the most ordinary **Trigger Volume** known from popular game engines. It's an invisible box-shaped collision, upon contact with which a signal is sent to modify the zone's target.
+
+This trigger can be used to do things like: turning a light on/off on entering a room, waking up an alien when approached, or spawning additional enemies after crossing a door threshold. The zone is configured with: Target and Behavior.
+
+**Target** — Defines the zone's target:
+
+* **Add/Remove** — Buttons adding or removing targets from the list.
+* **Message** — Type of signal to pass to the target — usually it's **on/off**, but there are also a few special signals that, in addition to handling the signal, also trigger FMVs or story texts. These are hardcoded codes:
+  * **on, code 1** — Mission Objective: visible and completed; **Message**: armed without showing; **Track**: start forward.
+  * **on, code 2** — Mission Objective: possible and completed; **Message**: armed + show text/FMV; **Track**: start backward
+  * **off, code 1** — Mission Objective: none; **Message**: disarmed
+  * **off, code 2** — Mission Objective: none; **Message**: disarmed (code 2)
+  * **on, code 6** — Mission Objective: MakePossible + DontComplete — becomes possible but not completed (then you need to send a regular "on"); lamp: Strobe.
+  * **off, code 6** — Mission Objective and lamp: ignore; other targets like "off".
+  * **on, code 8** — Lamp: Flicker mode; switches, kill-zone, and self-destruct ignore the code, **Track** doesn't start.
+  * **on, code 8** — Lamp: ignores (the code only changes the type and is read on "on"); other targets like "off".
+
+**Behavior** — It's shared between **Switch** and **Area Switch** — defines the zone's behavior on activation:
+
+* **Wait** — Default behavior. The zone "waits" for the user and stops working after use.
+* **Timer** — The zone starts the target and turns it off after the time defined in the **Time** field.
+* **Toggle** — reusable zone. Each subsequent entry does the opposite of the previous state — typical on/off. Setting the default **State** is key for this behavior.
+* **Time Delay** — the zone activates the target with a delay set in Time.
+
+![](img/area_switch.jpg)
+
+### Multi-Switch
+
+### Link-Switch
+
+### Mission Objective
+
+### Kill Zone
+
+### Messages
+
+### FMVs
 
 ---
 
@@ -1204,7 +1251,7 @@ For now — no. The exporter only supports shape import — decorative 3D models
 
 **What about XYZ?**
 
-Planned features and bugfixes can be tracked on the project's GitHub under the **Issues** and **Project** tabs. All kinds of questions, requests, and problems can be posted in the **Discussions**.
+Planned features and bugfixes can be tracked on the project's GitHub under the **Issues** and **Project** tabs. All kinds of questions, requests, and problems can be posted in the **discussions**.
 
 **Can I open the exported map in the classic Inteng editor?**
 
