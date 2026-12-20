@@ -1001,13 +1001,49 @@ This trigger can be used to do things like: turning a light on/off on entering a
 
 ![](img/area_switch.jpg)
 
+### Kill Zone
+
+**Kill Zone** is a special variant of **Trigger Volume** used to deal damage to characters. In the game it's usually used to prevent the player from getting into an area where they could get stuck (e.g., behind closing gates on Temple) or to implement an **Environment Hazard** (e.g., fire streams — also on Temple). It also serves as a safeguard for pits where the player could otherwise survive (e.g., the bottom of Waterfall or the bottom of the Area52 shaft).
+Kill Zone doesn't distinguish players from NPCs.
+
+In Blender, Kill Zone is added from the menu **Add => AvP => Gameplay => Kill Zone**. It's a placeable with a box geometry that serves as collision. It should be placed and scaled to the location that is to deal damage and/or kill characters.
+
+Kill Zone is fairly self-contained and doesn't have many settings:
+
+* **Damage** — Defines the damage dealt per second. 0 means instant death, which is the default value.
+* **On at Start** — Whether the zone should be active on level load. The property can be modified with triggers (e.g., Temple does this for fire streams)
+* **Only Colliding Targets** — This is an unusual option that seems to be a hack for some places in the campaign. When enabled, the zone ignores objects that don't have collision. It serves as an additional condition for death pits.
+
+![](img/kill_volume.png)
+
 ### Multi-Switch
+
+**Multi-Switch** is a "virtual" helper object for level logic. It has no geometry of its own and is not a zone. The object is a logic gate that can be triggered — everything that the switch has listed on its panel will be executed. It's the tool for performing more complex operations — below is an example where, on activation, the following happens: fan off, sound off, light toggle, and particle emitters start:
+
+![](img/multi_switch.png)
+
+Behaviors are shared with **Switch** and **Area Switch** with one exception:
+* **Time Delay (Autoexac)** — Executes the list of behaviors automatically at level start after the set time elapses.
 
 ### Link-Switch
 
+Link-Switch is another virtual logic object. It sends a signal after all objects pointing to it also send a signal (in the engine, Link-Switch acts as the equivalent of an "AND" gate).
+It's best to think of it as a bridge observing conditions, e.g.: When X is destroyed, button A is pressed, and the player enters zone X — perform the things from the list. This is how, for example, the opening of the cells and doors on the **Vaults** level is done after all terminals are destroyed.
+
+![](img/linked-switch.png)
+
+The object panel in the **Linked Switches** field displays objects that point to it as a target. When **all** of them send a signal, this one will also do so to the targets defined in the **"Targets"** list.
+
+A typical path for such gates will look like this:
+
+(Area)Switches => Linked Switch => Multi-Switch
+
 ### Mission Objective
 
-### Kill Zone
+This is another "virtual" object with a special purpose. It defines the behavior that ends the Single-Player level. This object must be the target of a selected **Area Switch**.
+The ending itself doesn't have to be immediate — in the campaign — e.g., in Colony, entering the zone first triggers text display, and the actual ending happens after a few-second delay. All of this can be set in the object panel:
+
+![](img/mission_objective.png)
 
 ### Messages
 
@@ -1251,7 +1287,7 @@ For now — no. The exporter only supports shape import — decorative 3D models
 
 **What about XYZ?**
 
-Planned features and bugfixes can be tracked on the project's GitHub under the **Issues** and **Project** tabs. All kinds of questions, requests, and problems can be posted in the **discussions**.
+Planned features and bugfixes can be tracked on the project's GitHub under the **Issues** and **Project** tabs. All kinds of questions, requests, and problems can be posted in the **Discussions**.
 
 **Can I open the exported map in the classic Inteng editor?**
 
