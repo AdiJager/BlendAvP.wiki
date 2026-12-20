@@ -487,7 +487,7 @@ Hudson is a pre-configured static geometry that is ignored by default during sce
 AvP, like all other games of that era, was built on a fixed rendering pipeline and has no shader support. However, to work on the game from within Blender, the latter requires them. That's why the extension generates a set of materials for each texture for preview purposes, which can then be assigned to geometry. Material names are paths that are used when exporting the level to a .rif file.
 More about configuring content for the exporter can be found in: [Configuration](#configuration) and [Extension Details](#extension-details).
 
-**Texturing**
+### Texturing
 
 The texturing process itself for level geometry doesn't require special treatment and looks the same as for any other 3D model:
 
@@ -504,6 +504,30 @@ Below — the earlier simple "boxes" in a mapped and textured version:
 ![](img/UV_basics.png)
 
 In the example, I subdivided the mesh (with regular **subdivide**) so that at a later stage it would better receive lighting.
+
+### .RIM Files
+
+While Blender can't natively handle the game's texture format — .rim files (these always require conversion to .png first) — the extension adds scripts enabling import and export for the **Image Editor**. This can be particularly useful for people who want to modify the game's textures or use their own.
+
+![](img/rim_fileformat.png)
+
+Both options are available under the **Image** menu:
+
+* **Open RIM** — imports a native .rim file, converting it to .png format. The file goes into the internal library of the .blend file, where it can then be used e.g. in the **UV/Image Editor**, or in materials on the Shader Workspace.
+* **Save as RIM** — exports the selected texture from the .blend file to a chosen location.
+
+### Custom Textures
+
+To add your own texture to a level and export .RIF correctly, you need to:
+
+* Have a material in Blender with a path name assigned to properly mapped geometry. The path must point to a .rim texture located in the ...\graphics\ folder
+* Of course — the texture must exist at that path.
+
+Below — a custom texture "Ar_crate.RIM" from the "graphics\envrnmts\Ar" folder. The texture can be in any location under "graphics\" — what matters is that the paths match each other.
+
+![](img/custom_texture.png)
+
+>Note: Blender has a character limit for material names, so don't go overboard with paths for custom textures :)
 
 ---
 
@@ -1040,14 +1064,23 @@ A typical path for such gates will look like this:
 
 ### Mission Objective
 
-This is another "virtual" object with a special purpose. It defines the behavior that ends the Single-Player level. This object must be the target of a selected **Area Switch**.
-The ending itself doesn't have to be immediate — in the campaign — e.g., in Colony, entering the zone first triggers text display, and the actual ending happens after a few-second delay. All of this can be set in the object panel:
+This is another "virtual" object with a special purpose. It defines the behavior that ends the Single-Player level. This object must be the target of a selected **Area/Multi Switch**.
 
 ![](img/mission_objective.png)
 
+The **Possible** setting determines whether the objective can be completed right away, or whether it must first be "armed" by another trigger. In most cases "on" will be the correct value.
+
+>**Note! There can be only one Mission Objective per level!**
+
 ### Messages
 
-### FMVs
+Message is a virtual object that handles story texts and FMV screens on Single-Player levels. It can be triggered by a signal from any object that can send one — usually from **Switches.**
+
+The object indicates which text or movie should be displayed (or both). This is done by selecting the text ID number. The texts themselves are hardcoded inside the source code — in the languages.txt file — fortunately, the extension offers the ability to decode this file and displays a preview of the content for the selected id on the panel:
+
+![](img/message.png)
+
+**Film Number** specifies the id for the fmv. The spoken text corresponds to the same number, so I recommend that when playing a movie, you always use the same **Text Number.**
 
 ---
 
@@ -1351,3 +1384,7 @@ if ((!stricmp(LevelName,"e3demo")) || (!stricmp(LevelName,"e3demosp"))) {
 }
 #endif
 ```
+
+**Paintball Mode**
+
+The game's developer build has a test game mode for... decals. In this mode, you paint selected decals onto the level's geometry. It has its own selection list, key bindings, and preview generation. It can't be launched with the -debug command alone.
