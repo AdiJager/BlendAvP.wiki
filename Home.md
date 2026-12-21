@@ -430,7 +430,11 @@ What this means for the workflow:
 
 ### Stairs
 
-ToDo
+The game engine automatically steps characters up onto steps lower than 45cm. The movement is accompanied by a horizontal shift "onto the step" of 20cm. When modeling stairs and their steps, you should stick to these values.
+
+### Ramps
+
+In the game, you can walk up inclined surfaces up to a maximum of **62.76°**. Above this value, the engine no longer treats the surface as a floor. Furthermore, when the slope exceeds **23.72°**, jumping is no longer possible. Reasonable ranges for ramps are between 20° and 45°.
 
 ### Doors
 
@@ -966,6 +970,8 @@ In Blender, pickups can be added to the scene in two ways: as a placeable from: 
 
 >**Note! If "shape_rifs" is missing, the extension generates a default cube instead of performing an import.**
 
+### Types
+
 **Simple Pickup** offers customization for those who'd like to create their own asset to pick up, e.g., a card or key.
 
 ![](img/menu_pickups.png)
@@ -994,6 +1000,10 @@ Among the ready-made pickups are, among others:
 * Marine Pickups:
   * Armour
   * Medkit
+
+### Alternate Locations
+
+ToDo
 
 ---
 
@@ -1161,7 +1171,7 @@ If the model can be walked around, it's worth also giving it the "Two-Sided" fla
 
 ![](img/glass.jpg)
 
-Of course — if the object is to break, it must be of Type: "**Simple Object"** with the **"Destructible"** option active and fragments attached: [Destroyable Props](#destroyable-props).
+Of course — if the object is to break, it must be of Type: "**Simple Object"** with the "**Destructible"** option active and fragments attached: [Destroyable Props](#destroyable-props).
 
 For quickly creating breakable objects, I recommend the official extension: **Cell Fracture**.
 
@@ -1263,7 +1273,7 @@ In the **Sound** object panel, you set:
 * **Pitch** — Tonal modification of the sound. You can use this option to differentiate the same sounds from each other.
 * **Autoplay** — Defines whether the sound will play from level start. Enabled by default.
 * **Loop** — Defines whether the sound should be played as looped.
-* **Audition Sound** — "Preview" of the selected sound. Playback is done directly in Blender from the .FFL file.
+* **Play** — "Preview" of the selected sound. Playback is done directly in Blender from the .FFL file.
 
 ![](img/tab_sound.png)
 
@@ -1273,25 +1283,38 @@ Besides ambient sounds, the game allows you to assign sounds related to effects:
 
 > Doors have a hardcoded sound whose pitch is calculated relative to the object's size.
 
-**Emitters**
+#### Emitters
 
-ToDo
+Each [Emitters](#emitters) can have its own configurable sound — its settings are similar to a typical Sound object:
 
-![](img/emitters_sfx.png)
+![](img/emitter_sfx.png)
 
-**Destructible Simple Object**
+* **Outer** — Defines the sound range in the scene.
+* **Inner** — The full-volume range of the effect relative to the above.
+* **Volume** — Overall volume of the .wav file
+* **Pitch** — Tonal modification of the played sound.
+* **Loop** — Sets whether the sound playback loops. Effects will typically have this option enabled. Sound activation happens together with effect activation.
+* **Play** — Starts the sound preview.
 
-Simple Objects with the **"Destructible"** option active can have an assigned sound played when they're destroyed. It plays once and goes silent. If it's missing, a hardcoded sfx will be used.
+#### Destructible
+
+**Simple Objects** with the **"Destructible"** option active can have an assigned sound played when they're destroyed. It plays once and goes silent. If it's missing, a hardcoded sfx will be used.
 
 ![](img/simple_destructible.png)
 
-**Lifts**
+#### Tracks Objects
 
-ToDo
+Moving objects — whether decorations or, e.g., lifts with an assigned path — have as many as three sounds:
 
-**Fans**
+* **Start Sound** — The defined sound plays once — when movement begins.
+* **Loop Sound** — The looped sound plays for as long as the object is moving.
+* **End Sound** — This is the sound that ends the object's movement.
 
-ToDo
+Tracks share settings with **Sound Objects** and **Emitters: Outer, Inner, Volume, Loop**. Since preview only works for a single .wav, it isn't available here.
+
+![](img/tracks_sfx.png)
+
+>Note! Sound support from **Tracks** by **Fans** is only partially handled — it uses only **Loop Sound** and 2x **Start Sound**. Most retail levels give the blades their own separate sounds or use only **Loop**.
 
 ---
 
