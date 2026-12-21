@@ -283,7 +283,7 @@ Individual objects are divided into categories:
 
 **AvP Objects Types**
 
-After installing the extension, every geometry in Blender becomes this type of object. There are two types of **AvP Object** — each with dedicated roll-outs for its settings:
+After installing the extension, every geometry in Blender becomes this type of object. There are **three** types of **AvP Object** — each with dedicated roll-outs for its settings:
 
 - **Module Object**
   The heart of every level — these are used to build the main geometry.
@@ -381,7 +381,7 @@ Of course, with a scene prepared this way, you must remember to select the **by 
 The extension also offers partial list automation:
 
 * On the Link panel there's an **"Auto"** button that triggers detection and adds touching neighbors of the selected module to the list.
-* In the **Add => AvP** menu there's also a global scene module linking function: **Link Modules**. The script performs line tracing from the polygons of each module in the scene, and scan hits are automatically added to the lists.
+* In the **Add => AvP** menu there's also a global scene module linking function: **Link Modules**. The script performs line tracing from the polygons of each module in the scene, and raycast hits are automatically added to the lists.
 
 Just like in the original Inteng, none of these automatic solutions is perfect, and each will still require manual completion.
 
@@ -427,6 +427,10 @@ What this means for the workflow:
 * Divide and link modules.
 * Fill with decorations.
 * Handle: logic, audio, VFX, and other content.
+
+### Stairs
+
+ToDo
 
 ### Doors
 
@@ -732,7 +736,7 @@ Facehugger, Xenoborg, Queen have only generic settings available:
 * **Difficulty** — On which difficulty levels they should appear
 * **Inactive** — Don't spawn at start. Option dedicated to later activation by trigger.
 
-Sentry Turret, in addition to the above options, has one unique:
+Sentry Turret, in addition to the above options, has one unique option:
 
 * **Sentry Ammo** — Amount of ammunition to fire. After depletion, the turret "jams" and stops attacking. The range is between 0-30000, where 30000 means infinite.
 
@@ -831,7 +835,7 @@ In Blender, any geometry can be converted to a Simple Object. This is done on th
 
 **Lamps** are destructible **"Simple Objects"** with their own dynamic point light. Their description is already in the chapter: [Lamps](#lamps)
 
-### Destroyable Props
+### Destroyable Objects
 
 The game contains a whole range of destructible things: from ordinary furniture to explosive barrels. These are **Simple Objects** configured for destruction.
 
@@ -946,6 +950,10 @@ The lift also requires a specified path from the movement tab:
 
 * **End Point** — indicates the place to which the platform will move. In Blender, any object or the dedicated placeable **"End Point"** ( **Add => AvP => Gameplay => End Point** ) can serve as it. In both cases, the pivot of the indicated object is what counts.
 
+### Tracks
+
+ToDo
+
 ---
 
 ## Pickups
@@ -954,9 +962,9 @@ Pickups — as the name suggests — are everything the player can find, pick up
 
 In Blender, pickups can be added to the scene in two ways: as a placeable from: **Add => AvP => Pickups** or by marking geometry as: **Simple Object** with the **"Is Pickup"** option (Simple Pickup).
 
-**Placeable Object** differs in functionality on the Blender side — the extension will import the pickup model from the "**shapes_rifs**" folder, so the pickup is essentially "ready."
+**Placeable Object** differs in functionality on the Blender side — the extension will import the pickup model from the "**shape_rifs**" folder, so the pickup is essentially "ready."
 
->**Note! If "shapes_rifs" is missing, the extension generates a default cube instead of performing an import.**
+>**Note! If "shape_rifs" is missing, the extension generates a default cube instead of performing an import.**
 
 **Simple Pickup** offers customization for those who'd like to create their own asset to pick up, e.g., a card or key.
 
@@ -1014,7 +1022,7 @@ This trigger can be used to do things like: turning a light on/off on entering a
   * **on, code 6** — Mission Objective: MakePossible + DontComplete — becomes possible but not completed (then you need to send a regular "on"); lamp: Strobe.
   * **off, code 6** — Mission Objective and lamp: ignore; other targets like "off".
   * **on, code 8** — Lamp: Flicker mode; switches, kill-zone, and self-destruct ignore the code, **Track** doesn't start.
-  * **on, code 8** — Lamp: ignores (the code only changes the type and is read on "on"); other targets like "off".
+  * **off, code 8** — Lamp: ignores (the code only changes the type and is read on "on"); other targets like "off".
 
 **Behavior** — It's shared between **Switch** and **Area Switch** — defines the zone's behavior on activation:
 
@@ -1080,7 +1088,7 @@ The object indicates which text or movie should be displayed (or both). This is 
 
 ![](img/message.png)
 
-**Film Number** specifies the id for the fmv. The spoken text corresponds to the same number, so I recommend that when playing a movie, you always use the same **Text Number.**
+**Film Number** specifies the id for the fmv. The spoken text corresponds to the same number, so I recommend that when playing a movie, you always use the same **Text Number**.
 
 ---
 
@@ -1090,7 +1098,7 @@ The object indicates which text or movie should be displayed (or both). This is 
 
 A corona is a special polygon that the game engine treats as a classic sprite — semi-transparent and rotating toward the player. The game uses it to simulate a glow effect around light sources. The polygon in the game is multiplied by the point light's color.
 
-In Blender, you need to model it manually in the lamp object. This is done by placing a plane between the lamp and the generated point light (which is always spawned at local position 0.0.0).
+In Blender, you need to model it manually in the lamp object. This is done by placing a plane between the lamp and the generated point light (which is always spawned at local position 0.0.0 of the object).
 
 Then you need to assign it a material (the engine uses lights.rim) and map it so the texture properly fills the polygon.
 
@@ -1103,6 +1111,26 @@ The game doesn't have an exceptionally large number of environmental particle ef
 In Blender, the particle system from the game can be added to the level from the menu: **Add => AvP => Effects => Particle Emitter**. In addition, in the same menu you'll find pre-configured effect presets for the previously mentioned emitters.
 
 ![](img/menu_effects.png)
+
+The most important setting of the Generator is "Type" — it determines what effect will spawn in the game and decides which parameters appear on the panel:
+
+* **Flame** — blasts of fire — you can observe them e.g. in the predator's **Temple**, which restrict access to the shrine.
+* **Sparks** — sparking — usually accompanying damaged equipment
+* **Steam** — steam, usually used near various kinds of pipes, simulating "leaks"
+* **Black Smoke** — also steam, but with a darker texture.
+
+![](img/vfx.png)
+
+Effects can be configured with:
+
+* **Rate** — Specifies the number of particles emitted per second from the emitter.
+* **Speed** — Speed of particle movement in m/s.
+* Additionally, the **"Sparks"** emitter type has its own unique settings:
+  * **Probability** — Chance of emitting a burst of particles.
+  * **Frequency** — Specifies time intervals (in seconds) between particle bursts.
+* **Active** — Defines whether the emitter is enabled from level start. It can be turned off for situations where effects are supposed to appear e.g. only after something is damaged or destroyed.
+
+Sounds can also be assigned to effects: [Sound Effects](#sound-effects)
 
 ### Sky
 
@@ -1123,6 +1151,8 @@ Clouds can additionally have their color set — however, it's not respected for
 
 The game also has "space" type backgrounds, but these aren't generated procedurally. Space backgrounds are built using large textured models visible from the level's windows.
 
+![](img/sky.jpg)
+
 ### Glass
 
 In the AvP engine, transparency is a polygon property. In Blender, it can be assigned via a material with the **Transparent** option available on the **"Material"** tab and the **"AvP Material"** roll-out. The game treats all semi-transparent objects as glass with 50% transparency. This is a hardcoded value and cannot be modified.
@@ -1131,11 +1161,13 @@ If the model can be walked around, it's worth also giving it the "Two-Sided" fla
 
 ![](img/glass.jpg)
 
-Of course — if the object is to break, it must be of Type: "**Simple Object"** with the "**Destructible"** option active and fragments attached: [Destroyable Props](#destroyable-props).
+Of course — if the object is to break, it must be of Type: "**Simple Object"** with the **"Destructible"** option active and fragments attached: [Destroyable Props](#destroyable-props).
 
 For quickly creating breakable objects, I recommend the official extension: **Cell Fracture**.
 
 ### Material Animation
+
+ToDo
 
 ### Water
 
@@ -1236,6 +1268,30 @@ In the **Sound** object panel, you set:
 ![](img/tab_sound.png)
 
 ### Sound Effects
+
+Besides ambient sounds, the game allows you to assign sounds related to effects: emitters, destructibility, moving objects — Fans, Lifts, Tracks.
+
+> Doors have a hardcoded sound whose pitch is calculated relative to the object's size.
+
+**Emitters**
+
+ToDo
+
+![](img/emitters_sfx.png)
+
+**Destructible Simple Object**
+
+Simple Objects with the **"Destructible"** option active can have an assigned sound played when they're destroyed. It plays once and goes silent. If it's missing, a hardcoded sfx will be used.
+
+![](img/simple_destructible.png)
+
+**Lifts**
+
+ToDo
+
+**Fans**
+
+ToDo
 
 ---
 
@@ -1387,4 +1443,5 @@ if ((!stricmp(LevelName,"e3demo")) || (!stricmp(LevelName,"e3demosp"))) {
 
 **Paintball Mode**
 
-The game's developer build has a test game mode for... decals. In this mode, you paint selected decals onto the level's geometry. It has its own selection list, key bindings, and preview generation. It can't be launched with the -debug command alone.
+The game's developer build has a test game mode for... decals. In this mode, you paint selected decals onto the level's geometry. It has its own selection list, key bindings, and preview generation.
+The mode can't be launched with the -debug command alone.
