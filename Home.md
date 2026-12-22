@@ -283,7 +283,7 @@ Individual objects are divided into categories:
 
 **AvP Objects Types**
 
-After installing the extension, every geometry in Blender becomes this type of object. There are **three** types of **AvP Object** — each with dedicated roll-outs for its settings:
+After installing the extension, every geometry in Blender becomes this type of object. There are **two** types of **AvP Object** — each with dedicated roll-outs for its settings:
 
 - **Module Object**
   The heart of every level — these are used to build the main geometry.
@@ -292,7 +292,7 @@ After installing the extension, every geometry in Blender becomes this type of o
   Smaller objects supplementing level design or level art
 
 - **No Export**
-  A special designation for geometry to be ignored during import. Useful for placeholders and helper objects.
+  This is not an object type, just a special designation for geometry to be ignored during export. Useful for placeholders and helper objects.
 
 Individual types are described later in the documentation.
 
@@ -313,7 +313,7 @@ The game divides gameplay areas using modules, separates them with interactive d
 
 ### Modules
 
-Modules are the heart of the game engine. They define the playable space, areas for rendering visuals, and generate collision and navigation for AI. Objects outside their interior don't exist for the engine.
+Modules are the heart of the engine that drives the game. They define the playable space, areas for rendering visuals, and generate collision and navigation for AI. Objects outside their interior don't exist for the engine.
 
 #### Creating Modules
 
@@ -434,7 +434,9 @@ The game engine automatically steps characters up onto steps lower than 45cm. Th
 
 ### Ramps
 
-In the game, you can walk up inclined surfaces up to a maximum of **62.76°**. Above this value, the engine no longer treats the surface as a floor. Furthermore, when the slope exceeds **23.72°**, jumping is no longer possible. Reasonable ranges for ramps are between 20° and 45°.
+In the game, you can walk up inclined surfaces up to a maximum of **62.76°**. Above this value, the engine no longer treats the surface as a floor, and characters will slide off it. Furthermore, when the slope exceeds **23.72°**, jumping is no longer possible and additional friction is generated that slows movement.
+
+Reasonable ranges for ramps are between 20° and 45°.
 
 ### Doors
 
@@ -454,9 +456,9 @@ What this means:
 
 To build such a door:
 
-* I strongly recommend using the **"Mirror"** modifier to model perfect door halves.
-* One half of the door should occupy the "passage" area, and the mirrored reflection should occupy the "recess" area in the wall/floor/ceiling (doors can be morphed to any position).
-* After modeling and texturing the door, apply the mirror, and bridge the resulting polygon to create the collision cutout:
+* I strongly recommend using the **"Mirror"** modifier to model the door halves.
+* One half of the door should occupy the "passage" area, and the other — the "slide-in" area in the wall/floor/ceiling (doors can be morphed to any position).
+* After modeling and texturing the door, apply the **"Mirror"** modifier, then use the **"Bridge"** operation to cut the resulting polygon. This produces a cutout in the collision for the passage:
 
 ![](img/door_mirror.jpg)
 
@@ -646,7 +648,7 @@ An AvP Placeable acting as the player spawn point for single-player levels. The 
 
 ### Multiplayer
 
-The multiplayer spawn point version differs from the single-player version in that it defines the race that can use this point. Additionally, when there are no living players in the module, this spawn is also used to generate bots for Skirmish and coop modes. Of course, the map should support at least as many spawns as it supports players. The game supports a maximum of eight slots.
+The multiplayer spawn point version differs from the single-player version in that it defines the race that can use this point. Additionally, when there are no living players in the module, this spawn is also used to generate bots for Skirmish and co-op modes. Of course, the map should support at least as many spawns as it supports players. The game supports a maximum of eight slots.
 
 During a match and player respawning, the engine searches the spawn list for one from which no living player is closer than 20 meters. If none meets this condition, the engine takes the one where the nearest player is "farthest." **It's worth remembering this rule when designing multiplayer maps.**
 
@@ -722,7 +724,7 @@ The next category contains standard alien characters: Drone, Praetorian, and Pre
 
 ### Single-Player Bots
 
-The last category contains generators that will only work in single-player game mode. There's no way to add them to Skirmish, coop, and multiplayer games.
+The last category contains generators that will only work in single-player game mode. There's no way to add them to Skirmish, co-op, and multiplayer games.
 
 These are:
 
@@ -954,9 +956,23 @@ The lift also requires a specified path from the movement tab:
 
 * **End Point** — indicates the place to which the platform will move. In Blender, any object or the dedicated placeable **"End Point"** ( **Add => AvP => Gameplay => End Point** ) can serve as it. In both cases, the pivot of the indicated object is what counts.
 
-### Tracks
+### Moving Objects (Tracks)
 
-ToDo
+**Simple Objects** can be driven by simple animations using tracks (similarly to lifts). There are a few such moving decorations in the game — e.g., the crane on the alien's fourth level — **Gateway**.
+
+The general recipe for such an object is similar to [Lifts](#lifts). You need to give the geometry **Type: Simple Object**, enable **"Movement"** by checking **"Has a Track"**, and point to the movement target in the **End Point** field.
+
+![](img/simple_tracks.jpg)
+
+**Behavior** — is shared with other objects that use tracks (see: [Fans](#fans)) — for decorative objects, the recommended settings are:
+
+* **Moving at Start**: On
+* **Loop Back and Forth**: On
+* **Smooth**: On
+
+If the animation is supposed to start after a trigger, additionally turn off **Moving at Start**.
+
+>Note: Objects using tracks don't support destruction with explosion — they can only break into pieces.
 
 ---
 
@@ -966,11 +982,11 @@ Pickups — as the name suggests — are everything the player can find, pick up
 
 In Blender, pickups can be added to the scene in two ways: as a placeable from: **Add => AvP => Pickups** or by marking geometry as: **Simple Object** with the **"Is Pickup"** option (Simple Pickup).
 
+### Types
+
 **Placeable Object** differs in functionality on the Blender side — the extension will import the pickup model from the "**shape_rifs**" folder, so the pickup is essentially "ready."
 
 >**Note! If "shape_rifs" is missing, the extension generates a default cube instead of performing an import.**
-
-### Types
 
 **Simple Pickup** offers customization for those who'd like to create their own asset to pick up, e.g., a card or key.
 
@@ -1003,7 +1019,17 @@ Among the ready-made pickups are, among others:
 
 ### Alternate Locations
 
-ToDo
+The AvP game engine offers the ability to randomize Pickup positions — on each level start, their spawn points will be drawn from assigned alternate locations.
+
+In Blender, **Alternate Locations** is available from the menu **Add => AvP => Gameplay**. After adding it to the scene, place it in the outliner hierarchy under the object that is to use it. A correctly performed operation will display this point on the **Alt. Location** panel:
+
+![](img/alt_locations.jpg)
+
+Of course, the markers should be placed in the locations you want to be taken into account.
+
+In addition, the **Alt. Location** panel offers the **Group** setting — as the name suggests, it allows grouping of randomization points. If you'd like sets of objects to be moved together instead of individually, e.g.: 3 medkits, a pistol, and armor using either points A, B, and C or D, E, and F — just assign them a number other than 0. The zero value always means individual randomization.
+
+> **Alternate Locations** supports, besides **Pickups**, also **NPC Generators** and **Simple Objects**. Their configuration looks the same as for **Pickups**.
 
 ---
 
@@ -1065,7 +1091,7 @@ Kill Zone is fairly self-contained and doesn't have many settings:
 ![](img/multi_switch.png)
 
 Behaviors are shared with **Switch** and **Area Switch** with one exception:
-* **Time Delay (Autoexac)** — Executes the list of behaviors automatically at level start after the set time elapses.
+* **Time Delay (Autoexec)** — Executes the list of behaviors automatically at level start after the set time elapses.
 
 ### Link-Switch
 
@@ -1171,7 +1197,7 @@ If the model can be walked around, it's worth also giving it the "Two-Sided" fla
 
 ![](img/glass.jpg)
 
-Of course — if the object is to break, it must be of Type: "**Simple Object"** with the "**Destructible"** option active and fragments attached: [Destroyable Props](#destroyable-props).
+Of course — if the object is to break, it must be of Type: "**Simple Object"** with the "**Destructible"** option active and fragments attached: [Destroyable Objects](#destroyable-objects).
 
 For quickly creating breakable objects, I recommend the official extension: **Cell Fracture**.
 
@@ -1368,7 +1394,7 @@ A few notes:
 
 * By default, the game doesn't support custom single-player maps. If you want to build one, you must overwrite one of the original maps in the **Aliens versus Predator Classic\avp_rifs** folder
 * If you're creating a custom map for Skirmish or multiplayer mode, it must be saved to: **Aliens versus Predator Classic\avp_rifs\Custom**
-* If the level is to be used for coop mode, it must be in: **Aliens versus Predator Classic\avp_rifs\Custom** and have the suffix **(c)**, e.g., **example(c).rif**
+* If the level is to be used for co-op mode, it must be in: **Aliens versus Predator Classic\avp_rifs\Custom** and have the suffix **(c)**, e.g., **example(c).rif**
 * Don't name your maps with more than 8 characters — AvP contains a bug that misaligns text in the main menu. It's not critical, but it will look ugly :)
 
 ### Advanced
