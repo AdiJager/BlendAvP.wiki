@@ -1,6 +1,6 @@
 # BlendAvP — "Blender RIF Exporter"
 
-Manual for the Blender extension **AvP RIF Exporter** version: 3.7.0
+Manual for the Blender extension **AvP RIF Exporter** version: 4.0.0
 
 ---
 
