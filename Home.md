@@ -1,6 +1,6 @@
 # BlendAvP — "Blender RIF Exporter"
 
-Manual for the Blender extension **AvP RIF Exporter** version: 3.9.1
+Manual for the Blender extension **AvP RIF Exporter** version: 3.7.0
 
 ---
 
@@ -28,9 +28,9 @@ Adi
 The RIF Exporter is hosted by me on GitHub, and I recommend it as the most up-to-date source of ready-to-install releases. Additionally, I upload the extension to IndieDB/ModDB — however, these don't have every version and are generally a bit behind on releases.
 I will also try to add the project to the official Blender Extensions hosting — but since it's manually moderated, it may lag the most behind the other sources.
 
-GitHub: https://github.com/AdiJager/BlendAvP
-ModDB: https://www.moddb.com/mods/blendavp-blender-rif-exporter
-Blender Extensions: *Coming Soon*
+* GitHub: https://github.com/AdiJager/BlendAvP
+* ModDB: https://www.moddb.com/mods/blendavp-blender-rif-exporter
+* Blender Extensions: *Coming Soon*
 
 ---
 
@@ -114,7 +114,7 @@ Both ambient (World tab) and point light are standard Blender objects and don't 
 
 Before exporting, it's worth running validation to see what it tells you about the current scene: **Add => AvP => Validate**. The script isn't perfect, but it should catch the most common errors.
 
-![](img/validate.jpg)
+![](img/validate.png)
 
 **Export**
 
@@ -694,14 +694,14 @@ Bots can only spawn in modules where the player is not currently located and in 
 
 ### NPC Generator
 
-NPC Generator is the main bot spawner. It spawns NPC characters continuously as long as the conditions configured by **Generator Data** and the rules allowing spawning are met. The generator itself doesn't have a race selection option — this is determined by: [Global Generator Data](#global-generator-data).
+**NPC Generator** is the main bot spawner. It spawns NPC characters continuously as long as the conditions configured by **Generator Data** and the rules allowing spawning are met. The generator itself doesn't have a race selection option — this is determined by: [Global Generator Data](#global-generator-data).
 
 ![](img/npc_gen.png)
 
-NPC Generator operates based on weights that determine the chance of rolling a given npc.
+**NPC Generator** operates based on weights that determine the chance of rolling a given npc.
 
 For example:
-If the Global Generator has aliens selected as enemies, and the generator has weights set to: 1 Drone, 1 Predalien, there's a 50% chance that one of these two characters will be spawned and zero chance — for the Praetorian.
+If the **Global Generator** has aliens selected as enemies, and the generator has weights set to: 1 Drone, 1 Predalien, there's a 50% chance that one of these two characters will be spawned and zero chance — for the Praetorian.
 
 NPC Generator can override **Global Generator Data** settings if one of the **"Use own"** options is toggled:
 
@@ -810,7 +810,7 @@ The path is added to the scene from the menu: **Add => AvP => Navigation => Patr
 ![](img/tab_patrol_path.png)
 ### Stairs
 
-Modules have a special "stairs" function. Enabling it instructs NPCs to ignore navigation and rigidly walk up the stairs. This setting is meant to reduce AI navigation problems in modules that are stairs — and it's in them that this function should be activated.
+Modules have a special **"Stairs"** function. Enabling it instructs NPCs to ignore navigation and rigidly walk up the stairs. This setting is meant to reduce AI navigation problems in modules that are stairs **and don't have waypoints**.
 
 ![](img/tab_stairs_duct.png)
 
@@ -1131,6 +1131,7 @@ In Blender, you need to model it manually in the lamp object. This is done by pl
 Then you need to assign it a material (the engine uses lights.rim) and map it so the texture properly fills the polygon.
 
 Finally, enable the **"Corona"** option for the selected material on the tab: **Material => AvP Material.**
+
 ### Emitters
 
 The game doesn't have an exceptionally large number of environmental particle effects — on the game's levels they are various types of sparks, steam, and smoke. In a few places you can also encounter fire. The largest one is... the waterfall on the predator's first level, which is made up of cleverly arranged steam effects.
@@ -1179,6 +1180,7 @@ Clouds can additionally have their color set — however, it's not respected for
 The game also has "space" type backgrounds, but these aren't generated procedurally. Space backgrounds are built using large textured models visible from the level's windows.
 
 ![](img/sky.jpg)
+
 ### Glass
 
 In the AvP engine, transparency is a polygon property. In Blender, it can be assigned via a material with the **Transparent** option available on the **"Material"** tab and the **"AvP Material"** roll-out. The game treats all semi-transparent objects as glass with 50% transparency. This is a hardcoded value and cannot be modified.
@@ -1187,7 +1189,7 @@ If the model can be walked around, it's worth also giving it the "Two-Sided" fla
 
 ![](img/glass.jpg)
 
-Of course — if the object is to break, it must be of Type: "**Simple Object"** with the **"Destructible"** option active and fragments attached: [Destroyable Objects](#destroyable-objects).
+Of course — if the object is to break, it must be of Type: "**Simple Object"** with the "**Destructible"** option active and fragments attached: [Destroyable Objects](#destroyable-objects).
 
 For quickly creating breakable objects, I recommend the official extension: **Cell Fracture**.
 
