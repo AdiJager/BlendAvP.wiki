@@ -7,9 +7,7 @@ Manual for the Blender extension **AvP RIF Exporter** version: 4.0.0
 If you've found your way here, you're probably interested in modding Aliens vs Predator (1999/Classic) and creating content for it. The exporter currently fully supports creating your own levels, but you should know that even with this documentation, it requires a lot of knowledge, time, and skill.
 
 First and foremost — the simplest part — you need extensive knowledge of how the original game works. AvP is a very old title with its own mechanical "quirks." For your map to be enjoyable, you need to know them in order to build geometry that works well with movement ranges, navigation, and the effective ranges of the characters involved in gameplay.
-
 Second — and this is a bit worse — you absolutely MUST know Blender well. Working with the extension involves a lot of modeling (though simple, given the game's low-poly nature), even more UV mapping, and managing object settings.
-
 Third — general Level Design knowledge will come in handy. Let's be honest — the original game is, at times, highly questionable in this area ;-) For some, that's a virtue; for others, a flaw. This is often visible, for example, on the Steam forum.
 
 You won't learn any of these things from this text. It is entirely devoted to describing the Extension and passing on know-how. For beginners, I recommend taking a break here, going through a few good YouTube tutorials first, and only then coming back to modding the game.
@@ -21,8 +19,8 @@ Adi
 
 ### Download
 
-The RIF Exporter is hosted by me on GitHub, and I recommend it as the most up-to-date source of ready-to-install releases. Additionally, I upload the extension to IndieDB/ModDB — however, these don't have every version and are generally a bit behind on releases.
-I will also try to add the project to the official Blender Extensions hosting — but since it's manually moderated, it may lag the most behind the other sources.
+Blender RIF Exporter — is hosted by me on GitHub — and I recommend it as the most up-to-date source of ready-to-install releases. Additionally, I publish the extension on the ModDB site — however, it won't have every version and may be a bit behind on releases.
+I will also try to get official hosting on [Blender Extensions](https://extensions.blender.org/) — but since it's manually moderated, it may be the most behind the other sources.
 
 * GitHub: https://github.com/AdiJager/BlendAvP
 * ModDB: https://www.moddb.com/mods/blendavp-blender-rif-exporter
@@ -37,9 +35,9 @@ Optional: it's worth having a **shape_rifs** folder in the game installation fol
 
 ### Installation
 
-Installation is incredibly simple and no different from other Blender extensions. After saving the .zip archive to disk (in any folder), just open Blender and go to its settings via: "Edit => Preferences...".
-In the newly opened window, go to the "Get Extensions..." tab and expand the "arrow" next to the "Repositories" field. From the expanded menu, select: "Install from Disc...", point to the downloaded zip... and voila — that's it :)
-If the installation was successful, under the "Add" menu (in **Object Mode**) you should see an entire new entry named simply "AvP", and under the "Export" menu, the .rif format should be visible.
+Installation is incredibly simple and no different from other Blender extensions. After saving the .zip archive to disk (into any folder), just open Blender and go to its settings via: **"Edit"=> "Preferences..."**
+In the newly opened window, go to the **"Get Extensions..."** tab and expand the "arrow" next to the **"Repositories"** field. From the expanded menu, select: **"Install from Disc..."**, point to the downloaded zip... and voila — that's it :)
+If the installation was successful, under the **"Add"** menu (in **Object Mode**) you should see an entire new entry named simply **"AvP"**, and under the **"Export"** menu, the **.RIF** format should be visible.
 
 ![](img/export.png)
 
@@ -61,7 +59,7 @@ After doing this, click **"Load Game Textures"**, which will load all game textu
 
 To make it easier to manage materials and models, it's worth building preview scenes using the buttons: **Build Texture Gallery** and **Load Shapes** (Note: Load Shapes requires having the **shape_rifs** folder extracted into the game archive from **Fox Editing Tools**).
 
-**Note: Running the process may cause Blender to become unresponsive — there are a lot of textures and materials to compile, which may take a while — be patient and simply wait. I highly recommend saving such a prepared .blend for the future.**
+>**Note: Running the process may cause Blender to become unresponsive — there are a lot of textures and materials, and the process can be slow — be patient and simply wait. I highly recommend saving such a prepared .blend for the future.**
 
 ### Quick Start
 
@@ -83,14 +81,6 @@ Add a spawn point from the menu: **Add => AvP => Multiplayer Spawn**
 
 ![](img/spawnpoint.png)
 
-To complete the setup, it's also useful to have **"Global Generator Data"** from the menu: **AvP => Generators**.
-
-![](img/globalgenerator.png)
-
-If you want to have a basic enemy in the module, you can add an **Alien Drone** from the menu: **Add => AvP => Generators.** Move the spawns so they don't overlap:
-
-![](img/menu_generators.png)
-
 **Lighting**
 
 A level prepared this way should already export, but for anything to be visible in it, it's worth adding a point light and setting the ambient:
@@ -100,7 +90,8 @@ A level prepared this way should already export, but for anything to be visible 
 ![](img/ambient.png)
 
 Both ambient (World tab) and point light are standard Blender objects and don't require special treatment.
-**However, it's worth setting them brighter than what the Eevee preview shows. The disparity in light interpretation between Eevee and the game is still something that requires work and something I'm struggling with.**
+
+>**However, it's worth setting them brighter than what the Eevee preview shows. The disparity in light interpretation between Eevee and the game is still something that requires work and something I'm struggling with.**
 
 **Validation**
 
@@ -130,7 +121,7 @@ Most of the extension's functionality is grouped in three places:
 
 It's also worth remembering:
 
-* **File => Export** — the export tab contains settings for the saved .rif file.
+* **File => Export** — the export window contains settings for the saved .rif file.
 * **Materials Tab** — each material block has an **"AvP Material"** roll-out, where you can find the few material settings that are exported.
 * **Extension Details** — the most important configuration settings of the add-on are located there, and that's where you should start after a fresh extension installation.
 
@@ -175,6 +166,7 @@ The **"Pack Images Into .blend"** option is fairly self-explanatory — when dis
 When enabled, .png texture files are saved directly inside the .blend, so it can be moved without worrying about losing references. It's enabled by default.
 
 **Note! By default, Blender purges unused materials and textures from the .blend file.**
+
 To prevent this, you must assign a fake user to each of them... or "use" them — one more reason to generate galleries using: **Build Texture Gallery** & **Load Shapes.**
 
 **Build Texture Gallery**
@@ -254,6 +246,8 @@ These are special game objects added to levels to provide functionality. In the 
 
 Individual placeables, AvP objects, and their settings are described later in the documentation.
 
+![](img/avp_placeable.png)
+
 **Sub-Menu**
 
 Individual objects are divided into categories:
@@ -327,7 +321,6 @@ On the **Object** tab, the selected room must have **Type: Module**. This is how
 Modules have a number of requirements that, if violated, will result in incorrect export:
 
 * Modules should generally be simple in shape (which doesn't mean everything must be a box). The game contains many interestingly shaped areas. The key when evaluating is the module's bounding box — if it encompasses a lot of empty space, the created area is better divided into separate parts. Bounding Box display settings in Blender can be found on the **Material** tab under the **Viewport Display** roll-out.
-* The pivot point of each module must be at the scene's 0.0.0 point. The exporter automatically generates module bounds regardless of pivot point, but it's not worth making its work harder ;-)
 * **Modules cannot be placed inside other modules!** This is super critical, as it's the most common cause of crashes. **Even the smallest module overlaps can prevent the level from loading!**
 * Modules can, however, touch each other — this is what makes it possible to create passages between them. I strongly recommend using grid and vertex snapping when creating gameplay areas.
 * Passages between modules should be free of faces. It seems obvious, but you should keep in mind that the game generates collision per-polygon.
@@ -467,7 +460,7 @@ To configure the door:
 
 To create a morph target:
 
-* Duplicate the door made this way and place it in the outliner under the door model. This step is critical — it's thanks to the hierarchy position that the exporter recognizes the object as a morph target.
+* Duplicate the door made this way and **place it in the outliner under the door model.** This step is critical — it's thanks to the hierarchy position that the exporter recognizes the object as a morph target.
 * The morph must have the "Door" option disabled. Otherwise, instead of a target, we'll get a duplicated, bugged door.
 * The morph must be moved so that the door leaf covers and blocks the passage (I recommend using **Vertex Snapping**).
 
@@ -567,7 +560,7 @@ The exporter uses Blender's standard **Point** light. It's added to the scene fr
 
 ![](img/point_lights.png)
 
-Aliens vs Predator, despite having fragments in its source code related to Spotlights, and Inteng mentioning Shadows, ultimately doesn't support them — and the same applies to the exporter.
+>Aliens vs Predator, despite having fragmentary source code related to Spotlights, and Inteng mentioning Shadows, ultimately doesn't support them — and the same applies to the exporter.
 
 ### Lamps
 
@@ -616,6 +609,8 @@ Selecting a **Type** other than **Standard** expands an additional panel with ti
 * **Fade Down** — defines full dimming time
 
 ![](img/lamps_panel.png)
+
+>**Note!** The generated point light is located at the object's "pivot", so the geometry must be offset relative to it. Otherwise, the light will end up inside the model, which can result in visual artifacts.
 
 Below is an example in-game screenshot:
 
@@ -779,14 +774,16 @@ In Blender, waypoints are added from the menu: **Add => AvP => Navigation => Ali
 ### Patrol Path
 
 Patrol Path isn't really a typical navigation aid — it's used to designate patrol paths for marines.
-The tool doesn't designate a path in the "go by points" style but "go through these modules," so the final curve shape doesn't matter much. There are only a few NPCs in the entire game that use it — e.g., the smartgunner in the dark room in the bonus Derelict level.
+The tool doesn't designate a path in the "go by points" style but "go through these modules," so the final curve shape doesn't matter much. The assigned Marine selects points on the path in a random order.
+There are only a few NPCs in the entire game that use it — e.g., the smartgunner in the dark room in the bonus Derelict level.
 
 Below: a curve drawn through a corridor:
 
 ![](img/patrol_path.png)
 
-The path is added to the scene from the menu: **Add => AvP => Navigation => Patrol Path** and is drawn like a typical Blender curve. After doing this, it must be assigned to the selected Marine. You need to set his **Behaviour** to **Patrol Route** and point to the created object.
-**Note! An empty "Patrol Route" is not tolerated by the game, and an improperly set one will cause a crash.**
+The path is added to the scene from the menu: **Add => AvP => Navigation => Patrol Path** and is drawn like a typical Blender curve. After doing this, it must be assigned to the selected Marine. You need to set his **Behavior** to **Patrol Route** and point to the created object.
+
+>**Note! An empty "Patrol Route" is not tolerated by the game, and an improperly set one will cause a crash.**
 
 ![](img/tab_patrol_path.png)
 
@@ -813,7 +810,7 @@ The Head itself, however, cannot have a cluster assigned.
 
 A Simple Object in the game engine is an additional 3D object that is not part of modules or their static fill. Most often they serve decorative functions (e.g., cabinets, tables, crates, barrels, etc.) or serve a gameplay function (platforms, buttons). They often offer some form of interaction, and for this reason they can be divided into several types.
 
-In Blender, any geometry can be converted to a Simple Object. This is done on the Object tab — simply change the object type from the default Module in the drop-down list:
+In Blender, any geometry can be converted to a **Simple Object**. This is done on the **Object tab** — simply change the object type from the default Module in the drop-down list:
 
 ![](img/tab_simple_object.png)
 
@@ -915,7 +912,7 @@ Fans require an active animation from the **"Movement"** panel. They don't requi
 **Behavior** — animation behavior:
 
 * **Loop** — determines animation looping. For fans, it must be enabled
-* Moving at Start — Should the fan be active from level start?
+* **Moving at Start** — Should the fan be active from level start?
 * **Loop Back and Forth** — whether the animation should be Ping-Pong style. For fans, it should remain <u>disabled</u>.
 * **Smooth** — sets animation interpolation smoothing. Useful for situations where it seems to stutter. In practice, with fans, it's only needed with a large number of sections (3+).
 
